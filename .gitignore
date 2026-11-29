@@ -1,0 +1,42 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+functions/.secret.local
+service-account*.json
+
+# Node
+node_modules/
+dist/
+build/
+lib/
+.vite/
+.cache/
+*.tsbuildinfo
+npm-debug.log*
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+pubsub-debug.log*
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+.playwright-mcp/
+
+# Coverage
+coverage/
+
+# Coding agents' personal settings
+.claude/settings.local.json
+
+# macOS
+.DS_Store
