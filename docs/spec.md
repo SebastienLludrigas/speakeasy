@@ -53,6 +53,18 @@ Mockup details the data can't back, or that I read a certain way:
 - The greeting ("Good evening, Sebastien") stays in English in both interface languages, as in the mockups.
 - Review buttons « Arrêter là » and « Suite » appear right after a conversation, not when a review is opened from Progress.
 
+## Chosen mockup
+
+The look of the app is already chosen: the mockups in `docs/mockups/`, one HTML file and one screenshot per screen, listed in `docs/mockups/README.md`. The owner picked this design after comparing three, and the mockups were updated after the Plan interview.
+
+The owner's reasons:
+
+- it's clear;
+- the UX feels right;
+- the owner likes its visual identity.
+
+Build follows these mockups and the brand skill. Where the mockups and the intent differ, and for the screens that have no mockup, see group C of the Concerns.
+
 ## Requirements
 
 Each requirement has an identifier used in the [traceability table](#traceability).
