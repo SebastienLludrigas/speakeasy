@@ -38,5 +38,8 @@ coverage/
 # Coding agents' personal settings
 .claude/settings.local.json
 
+# French translations of the long docs, for the owner's reading only
+docs-fr/
+
 # macOS
 .DS_Store
