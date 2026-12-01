@@ -1,6 +1,6 @@
 # Spec: the Speakeasy MVP
 
-Requirements and design for the MVP described in `docs/intent.md`, on the stack in `docs/TECH_STACK.md`, with the look of `docs/mockups/` and the brand skill. Written on 2026-11-30. Nothing is built yet.
+Requirements and design for the MVP described in `docs/intent.md`, on the stack in `docs/TECH_STACK.md`, with the look of `docs/mockups/` and the brand skill. Written on 2026-11-30, updated on 2026-12-01 after the review of the plan. Nothing is built yet.
 
 Two words used throughout: a **conversation** is one voice exchange in Speak (the intent's "Session" record). **Today's session** is the daily chain on Home: a conversation, its review, the drills that are due, the shadowing.
 
@@ -8,9 +8,9 @@ Two words used throughout: a **conversation** is one voice exchange in Speak (th
 
 Three groups: the decisions taken with you, risks to prove on the real devices before building screens, and gaps between the intent and the mockups.
 
-### A. Decisions taken on 2026-11-30
+### A. Decisions taken on 2026-11-30 and 2026-12-01
 
-Each point below was left open by the intent or the mockups. I proposed a default for each, you accepted them all on 2026-11-30, and the rest of the spec is written accordingly. One thing stays open: the budget (item 1), to look at again after a week of real use. Item 15 is not a decision but the setup only you could do, done the same day.
+Each point below was left open by the intent or the mockups. For items 1 to 14 I proposed a default, and you accepted them all on 2026-11-30. Items 16 to 19 are your answers of 2026-12-01 to four questions the plan had left open. The rest of the spec is written accordingly. One thing stays open: the budget (item 1), to look at again after a week of real use. Item 15 is not a decision but the setup only you could do, done on 2026-11-30.
 
 1. **The budget probably doesn't hold as specified.** From the public prices, I estimate 22 to 24 USD a month for 15 minutes a day, against a ceiling of about 18 to 20 (the credits plus 10 USD). The intent's own estimate was 15 to 17. The difference is the conversation: Gemini Live bills the whole accumulated context again at every turn, so a 7-minute conversation costs about 0.5 USD and a full 10-minute one about 1 USD. These are estimates, not measurements (see [Cost](#cost)). The levers, each with a price: shorter conversations (5 minutes is about 8.5 USD a month instead of 16); compressing the conversation's context (the interlocutor forgets the start of the scene); Azure's free tier (5 hours a month, then it stops, which breaks "the app never blocks me"); not sending audio to Azure while the interlocutor speaks. *Decision:* build as the intent says, trace cost from the first real conversation, and choose among the levers after a week of real use rather than two, from the measured cost.
 2. **Turn-taking and the microphone button.** The intent says the AI answers when I stop talking and I can interrupt it, which is automatic detection. The mockups label the microphone "appuyer pour terminer ta réponse" and "espace pour parler", which is manual. Gemini Live does one or the other, not both. Automatic detection will sometimes cut in while I search for a word. *Decision:* automatic detection, with a silence tolerance that depends on the difficulty (most patient on easy); the microphone button and the space bar mute and unmute me.
@@ -27,6 +27,10 @@ Each point below was left open by the intent or the mockups. I proposed a defaul
 13. **Scenario list.** The intent names 15 scenarios (7 everyday, 4 social, 4 work); the mockups show 4 per family. *Decision:* the 15 of the intent; the everyday column is longer.
 14. **Smaller choices, easy to change:** a typed session length goes from 5 to 60 minutes; the phone layout applies under 900 px; « Pour toi » offers six sentences a day; a score under 65 counts as "needs work" (Fig), 65 or more as "going well" (Blue); the sounds on Home and Progress are computed from conversations only, not from shadowing tries.
 15. **The setup only you could do, done on 2026-11-30:** the Firebase project is on the Blaze (pay-as-you-go) plan, which Cloud Functions need, with Authentication upgraded to Identity Platform, which refusing other accounts at sign-in needs; a paid Gemini API key exists, on the billing account that receives the AI Pro credits; an Azure Speech resource exists on the S0 (standard) tier; the budget alerts are set.
+16. **What a missing word needs to become a drill.** Decision 4 makes each missing word a correction, and a drill needs a sentence. *Decision:* for each missing word the analysis also returns a short English sentence using it (ideally the one I was trying to say), that sentence in my native language for the drill, and a one-line explanation. The review and the error bank keep the short display, the word and its meaning. Tapping a missing word in the review opens the same small card as a mistake, with « Signaler ».
+17. **How a spoken answer ends in a drill.** *Decision:* the answer starts with a press of the microphone (or the space bar) and ends with a second press, with a safety stop after 30 seconds.
+18. **« Pour toi » when a source lacks material.** On the first days there may be fewer than two sounds with a score, fewer than two corrections, or no recent scenario. *Decision:* each missing slot is filled with a sentence of the same kind: for a sound, one that French speakers often miss (th, short i, h, r); for the error bank or a scenario, a useful phrase from a scenario of the priority family. Each sentence keeps a true label, like « Son difficile pour les francophones ». There are always six sentences.
+19. **The loop and a recorded try.** *Decision:* the loop is for listening only. A recorded try plays the original once, stops by itself at the end of the sentence, and shows its own scores.
 
 ### B. Risks to prove first, on the iPhone and the Mac
 
@@ -43,7 +47,7 @@ These decide whether the design stands. Build increment 2 exists to answer them 
 
 ### C. Gaps between the intent and the mockups
 
-Screens and states with no mockup, to design in the same style during Build: the review while the analysis runs, and when it fails; the first day with no data (Home, Progress, Drills with nothing due, Shadowing before any sentence exists); microphone refused; conversation cut off or too short; the session-length menu open on Home; Home once steps are done; the full error bank behind « Voir les 17 »; an import being uploaded and transcribed.
+Screens and states with no mockup, to design in the same style during Build: the review while the analysis runs, and when it fails; the card a missing word opens in the review; the first day with no data (Home, Progress, Drills with nothing due, Shadowing while today's sentences are prepared, « Mes fichiers » with no file yet); microphone refused; conversation cut off or too short; the session-length menu open on Home; Home once steps are done; the full error bank behind « Voir les 17 »; an import being uploaded and transcribed.
 
 Mockup details the data can't back, or that I read a certain way:
 
@@ -90,7 +94,7 @@ Each requirement has an identifier used in the [traceability table](#traceabilit
 - **SPK-2** The catalogue holds the 15 scenarios named in the intent.
 - **SPK-3** The conversation is by voice, in real time, in American English. The interlocutor starts answering quickly after I stop, and stops when I interrupt.
 - **SPK-4** The three difficulties sound clearly different: easy is slow, with short sentences and common words, patient, rephrasing when I'm stuck; natural is at native speed with everyday idioms; demanding is fast, with idioms, things left unsaid and the job's jargon, and it follows up and pushes back.
-- **SPK-5** The transcript shows both sides as we speak. In my answers, mispronounced words are underlined and listed with the sound that went wrong and its score; each answer shows its pronunciation score; an awkward answer gets a more natural phrasing.
+- **SPK-5** The transcript shows both sides as we speak. In my answers, mispronounced words are underlined and listed with the sound that went wrong and its score; each answer shows its pronunciation score; an awkward answer gets a short fix, a more natural phrasing, or both.
 - **SPK-6** On the laptop a side panel shows my pronunciation and fluency so far, the latest natural phrasing, and the latest word to retry with the score of each of its sounds and a tip.
 - **SPK-7** The help button lets me ask in French. The interlocutor steps out of its role, answers briefly in French with the English phrase, then picks the scene up again. The transcript marks my question « Aide · en français » and the answer « Hors rôle ».
 - **SPK-8** A timer runs from the start. At 9:00 a banner warns me, the timer turns clay and the interlocutor wraps up. At 10:00 the conversation ends by itself and opens its review.
@@ -102,15 +106,15 @@ Each requirement has an identifier used in the [traceability table](#traceabilit
 - **REV-1** The top line gives the scenario, the difficulty, the duration and the share of the time I spoke. The share is information: not a score, not compared, not charted.
 - **REV-2** Four scores out of 100: pronunciation, fluency, grammar, vocabulary. The laptop shows the change from the previous conversation.
 - **REV-3** Each mistake shows what I said, the natural version with the changed part highlighted, and a one-line explanation. Every mistake is added to the error bank, and the review says how many were added.
-- **REV-4** The sounds I missed, each with the word, the sound, its score and a short tip. The words I was missing, those I asked for with the help button marked « demandé ».
-- **REV-5** Each correction has a « Signaler » button opening a form with an optional comment (a bottom sheet on the phone, inline on the laptop). A flagged correction leaves the error bank and is kept, see OBS-4.
+- **REV-4** The sounds I missed, each with the word, the sound, its score and a short tip. The words I was missing, each shown as the word and its meaning, those I asked for with the help button marked « demandé ». Tapping a missing word opens the same small card as a mistake: its English sentence, its explanation and « Signaler ».
+- **REV-5** Each correction, a missing word included, has a « Signaler » button opening a form with an optional comment (a bottom sheet on the phone, inline on the laptop). A flagged correction leaves the error bank and is kept, see OBS-4.
 - **REV-6** Right after a conversation, the review offers to go on to the due drills or to stop there.
 - **REV-7** While the analysis runs, the review says so. If it fails, the conversation is still saved and I can run the analysis again.
 
 ### Drills
 
 - **DRL-1** The queue is the corrections due today, the longest overdue first, with a progress bar. The laptop also lists the queue.
-- **DRL-2** A sentence appears in French. I say it in English. The app shows what it heard, with the differing words marked, and the natural version, which I can listen to in an American voice. I can say it again.
+- **DRL-2** A sentence appears in French. I press the microphone (or the space bar on the laptop), say it in English, and press again to end my answer; an answer left running stops by itself after 30 seconds. The app shows what it heard, with the differing words marked, and the natural version, which I can listen to in an American voice. I can say it again.
 - **DRL-3** I rate the try « À revoir », « Bien » or « Facile »; each button shows when the sentence would come back. Spaced repetition schedules it: « À revoir » brings it back tomorrow.
 - **DRL-4** I can skip a sentence (it stays due) or close the queue.
 - **DRL-5** At the end a summary shows how many I did, how many went well (good or easy) and how many are to review, my answers with their ratings, and offers to go on to the shadowing or to stop there.
@@ -118,9 +122,9 @@ Each requirement has an identifier used in the [traceability table](#traceabilit
 ### Shadowing
 
 - **SHD-1** The sentence choice has two sources: « Pour toi » and « Mes fichiers » (two tabs on the phone, side by side on the laptop).
-- **SHD-2** « Pour toi » offers six new sentences a day, read by a natural American voice: two loaded with my two weakest sounds, two from my error bank, two useful phrases from scenarios I played recently. Each says where it comes from. The weakest sound comes first.
+- **SHD-2** « Pour toi » offers six new sentences a day, read by a natural American voice: two loaded with my two weakest sounds, two from my error bank, two useful phrases from scenarios I played recently. Each says where it comes from. The weakest sound comes first. When a source lacks material, each missing slot is filled with a sentence of the same kind (decision A18), under a label that says what it really is; there are always six.
 - **SHD-3** I import an audio or video file from the phone or the laptop. A file longer than 10 minutes (or heavier than 500 MB) is refused with a message naming the file, its length and the limit. The app transcribes the file into sentences with their time; I pick one and practise that passage. My imported files stay listed.
-- **SHD-4** In practice I listen to the original, then record myself while it plays, as many times as I like, at normal speed or at 0.75, once or in a loop.
+- **SHD-4** In practice I listen to the original at normal speed or at 0.75, once or in a loop. Then I record myself while it plays, as many times as I like, at either speed. The loop is for listening only: a recorded try plays the original once and stops by itself at the end of the sentence.
 - **SHD-5** After each try I see my pronunciation, rhythm and intonation scores, my intonation curve over the original's, each word of the sentence coloured by its score (with the sound or the flat stress that went wrong), and one tip. The laptop also shows the history of my tries on this sentence, and the picture when the passage comes from a video.
 - **SHD-6** Every try is kept with its recording, its scores and its curve.
 
@@ -129,7 +133,7 @@ Each requirement has an identifier used in the [traceability table](#traceabilit
 - **PRG-1** Over the last 30 days: a chart of pronunciation and fluency; the number of conversations, the practice time, the streak (and its record), and on the laptop the drills done this month.
 - **PRG-2** My past conversations, each opening its review.
 - **PRG-3** The sounds I've improved and the ones still to work on, each with its score.
-- **PRG-4** The error bank in two tabs, to review and mastered, with their counts; each correction shows its kind and when it's due; I can see the full list.
+- **PRG-4** The error bank in two tabs, to review and mastered, with their counts; each correction shows its kind and when it's due, a missing word as the word and its meaning; I can see the full list.
 
 ### Settings and languages
 
@@ -177,7 +181,7 @@ The browser does the real-time work and writes my records straight to Firestore.
 
 - `app/`: the PWA. `src/screens/` (one folder per screen), `src/audio/` (microphone, playback, pitch), `src/ai/` (the conversation and pronunciation clients, real and stand-in), `src/domain/` (pure rules: plan of the day, scenario of the day, streak, scores, scheduling), `src/locales/fr.json` and `en.json`.
 - `functions/`: `src/` (one file per function), `src/ai/` (model clients, real and stand-in), `prompts/` (the versioned prompt files).
-- `shared/`: plain TypeScript used by both sides: record types and their zod schemas, the scenario catalogue, the price table. Each side bundles it at build time, so deployment needs nothing outside `functions/`.
+- `shared/`: plain TypeScript used by both sides: record types and their zod schemas, the scenario catalogue, the price table, the sounds that speakers of a native language often miss. Each side bundles it at build time, so deployment needs nothing outside `functions/`.
 - `e2e/`: Playwright tests. `firestore.rules`, `storage.rules`, `firebase.json` at the root.
 
 ### Records
@@ -189,9 +193,9 @@ All under `users/{uid}/` in Firestore, files under `users/{uid}/` in Cloud Stora
 | Settings | the `users/{uid}` document | `uiLanguage`, `targetLanguage` (`en-US`), `nativeLanguage` (`fr`), `defaultDifficulty`, `priorityFamily`, `sessionMinutes` |
 | Session | `sessions/{id}` | scenario (catalogue id or my sentence, family), difficulty, start, duration, status (`analysing`, `ready`, `analysisFailed`), the four scores, share of the time I spoke, score and count per sound, response delays, interruptions, recording path and format, analysis reference (prompt version, model, trace) |
 | Session detail | `sessions/{id}/detail/main` | the transcript: turns with speaker, kind (scene, help question, help answer), text, start and end against the recording; for my turns the words with score, error type and sounds; live hints; missed sounds with tips; missing words; the analysis output as returned |
-| Correction | `corrections/{id}` | kind (grammar, vocabulary, phrasing), what I said, natural version, prompt sentence in my native language, explanation in both languages, sessions where it was seen and their count, status (`active`, `flagged`), due date, scheduling state, last rating |
+| Correction | `corrections/{id}` | kind (grammar, vocabulary, phrasing), what I said, natural version, prompt sentence in my native language, explanation in both languages; for a missing word, the word, its meaning and whether I asked for it, in place of what I said; sessions where it was seen and their count, status (`active`, `flagged`), due date, scheduling state, last rating |
 | Drill attempt | `drillAttempts/{id}` | correction, what the app heard, rating (empty if I said it again or skipped), date |
-| Shadowing sentence | `shadowingSentences/{id}` | text, source (`sound` with the sound, `correction`, `scenario`, or `import` with the file and the passage's start and end), audio path, video path if any, day |
+| Shadowing sentence | `shadowingSentences/{id}` | text, source (`sound` with the sound, `correction`, `scenario` with the scenario, or `import` with the file and the passage's start and end), whether it fills a missing slot (decision A18), audio path, video path if any, day |
 | Shadowing attempt | `shadowingAttempts/{id}` | sentence, recording path, three scores, words with score and error, my intonation curve, speed, date |
 | Imported file | `imports/{id}` | name, kind, duration, size, original and audio paths, status (`uploaded`, `transcribing`, `ready`, `failed`), sentences with start and end |
 | Flag | `flags/{id}` | correction, session, comment, the correction as it was, analysis reference, date |
@@ -209,12 +213,12 @@ Cloud Functions 2nd gen, Node.js 24, in a European region shared with Firestore 
 | Function | What it does |
 |---|---|
 | `beforeSignIn` | Blocking function. Refuses any email outside the `ALLOWED_EMAILS` parameter; sets the `allowed` claim on the others. |
-| `startConversation` | Builds the interlocutor's instructions from the prompt files (scenario, difficulty, target and native language). Mints the Gemini token, locked to the model and to that configuration, and the Azure token. Opens the conversation's trace. Returns the tokens, the session id and the texts of the in-conversation instructions (wrap-up, soft wrap-up, help). |
+| `startConversation` | Builds the interlocutor's instructions from the prompt files (scenario, difficulty, target and native language). Mints the Gemini token, locked to the model and to that configuration, and the Azure token. Opens the conversation's trace. Returns the tokens, the session id, the trace's id and the texts of the in-conversation instructions (wrap-up, soft wrap-up, help). |
 | `speechToken` | Returns an Azure token, for drills, shadowing and the refresh during a conversation. |
-| `liveHint` | Given my last answer and the line before it, returns a more natural phrasing, or nothing. |
+| `liveHint` | Given my last answer and the line before it, returns a short fix, a more natural phrasing, both, or nothing. |
 | `analyzeSession` | Reads the session detail and my open corrections, asks a Flash model for a structured analysis, writes scores, corrections, missing words and tips, sets the status. Safe to call again. |
 | `synthesize` | Returns the audio of an English sentence in the American voice, generated once and cached by sentence and voice. |
-| `prepareShadowing` | Creates today's six sentences if they don't exist yet. |
+| `prepareShadowing` | Creates today's six sentences if they don't exist yet, filling the slots of a source that lacks material. |
 | `transcribeImport` | Extracts the audio track with ffmpeg, has Gemini transcribe it with word times, groups the words into sentences. |
 | `cutSentence` | Cuts the chosen passage with ffmpeg into an audio file (and a silent video clip for a video), and creates the shadowing sentence. |
 
@@ -228,7 +232,7 @@ Secrets (`GEMINI_API_KEY`, `AZURE_SPEECH_KEY`) are function secrets; the Azure r
 
 **Azure.** Continuous pronunciation assessment without reference text, American English, at the level of the sound, in IPA. Each of my answers comes back with its words, their score, their error type and the score of each sound. Prosody is not requested here (it's only used in shadowing). The token lasts 10 minutes, so it's replaced at minute 8.
 
-**The transcript.** My bubbles show Azure's text, because the scores are attached to its words. The interlocutor's bubbles show Gemini's transcription of its own audio. A word is marked when its score is under 65, with its weakest sound; the same threshold separates Fig from Blue everywhere in the app. After each of my answers of four words or more, `liveHint` is asked for a more natural phrasing; a short fix shows as a chip ("depends of → on"), a rephrasing as the « Plus naturel » card.
+**The transcript.** My bubbles show Azure's text, because the scores are attached to its words. The interlocutor's bubbles show Gemini's transcription of its own audio. A word is marked when its score is under 65, with its weakest sound; the same threshold separates Fig from Blue everywhere in the app. After each of my answers of four words or more, `liveHint` is asked for a hint; a short fix shows as a chip ("depends of → on"), a rephrasing as the « Plus naturel » card, and the same answer can get both, as in the laptop mockup.
 
 **Help in French.** The button sends Gemini the help instruction as text, without ending its turn. Until the interlocutor has answered, Azure's results are ignored (it only knows English) and my question is shown from Gemini's transcription. The exchange is kept in the transcript as help question and help answer; the analysis later lists the phrase among the missing words, marked as asked.
 
@@ -244,29 +248,29 @@ One call to a Flash model with a structured output, validated against a zod sche
 
 - grammar and vocabulary scores out of 100, against a rubric written in the prompt;
 - the corrections: what I said, the natural version, the kind, a one-line explanation in French and in English, a prompt sentence in my native language for the drill, and the identifier of an existing correction when it's the same mistake again;
-- the missing words: the word or phrase, its meaning in my native language, whether I asked for it;
+- the missing words: the word or phrase, its meaning in my native language, whether I asked for it, and what a drill needs (decision A16): a short English sentence using it, ideally the one I was trying to say, that sentence in my native language, and a one-line explanation in French and in English;
 - for each missed sound, a tip about that word, in French and in English.
 
-The function then writes new corrections (due at once), raises the count of repeated ones and makes them due today, and stores the model's raw answer in the session detail, which is what a later flag points to.
+The function then writes new corrections (due at once), each missing word among them as a vocabulary correction whose natural version is its English sentence, raises the count of repeated ones and makes them due today, and stores the model's raw answer in the session detail, which is what a later flag points to.
 
 Flagging sets the correction's status to `flagged` and writes the flag record; every list and count of the error bank reads active corrections only.
 
 ### Drills
 
-The queue is the active corrections whose due date is today or earlier. What the app "hears" is Azure speech recognition of my answer, through the same microphone path as the conversation. The marked words come from a word-by-word comparison with the natural version (the `diff` library), the same one that highlights the changed part of a correction in the review. The audio of the natural version is requested from `synthesize` as soon as the card appears, so it's ready when I tap « Écouter ».
+The queue is the active corrections whose due date is today or earlier. A first press of the microphone (or the space bar) starts my answer and a second one ends it; the app ends it itself after 30 seconds. What the app "hears" is Azure speech recognition of my answer, through the same microphone path as the conversation. The marked words come from a word-by-word comparison with the natural version (the `diff` library), the same one that highlights the changed part of a correction in the review. The audio of the natural version is requested from `synthesize` as soon as the card appears, so it's ready when I tap « Écouter ».
 
 Scheduling uses `ts-fsrs`, in the browser. My three ratings map to its Again, Good and Easy; its short learning steps are turned off, so the shortest interval is one day. The buttons show the interval the library would give for each rating. A correction with no scheduling state yet gets a new card at its first rating.
 
 ### Shadowing
 
-**Sentences for me.** `prepareShadowing` runs the first time I open Shadowing (or reach that step) on a given day. The two error-bank sentences are natural versions taken from my active corrections. The other four come from one Flash call given my two weakest sounds and my recent scenarios. The audio of each is generated at first play by `synthesize`.
+**Sentences for me.** `prepareShadowing` runs the first time I open Shadowing (or reach that step) on a given day. The two error-bank sentences are natural versions taken from my active corrections. The other four come from one Flash call given my two weakest sounds and my recent scenarios. A missing slot is filled in the same call (decision A18). For a sound, when fewer than two have a score: the first sounds, not already taken, of the list of those that speakers of my native language often miss, which is data in `shared/` (for French: th, short i, h, r). For the error bank, when it has fewer than two active corrections, and for the scenarios, when I played none recently: a useful phrase from a scenario of my priority family. The sentence records that it fills a slot, and its label says so. The audio of each is generated at first play by `synthesize`.
 
 **My files.** The browser reads the file's duration and size before uploading and refuses what's over the limits; Storage rules enforce the size. The original goes to Storage with a resumable upload, then `transcribeImport` runs. The file input accepts audio and video together, the likeliest way around the iOS picker bug (to check on the phone). The transcription model gives a time for each word, so a passage is cut at word boundaries; it is cut only when I pick it.
 
-**Practice.** One player for the passage's audio: play, speed (1 or 0.75, pitch preserved), loop. Recording starts the original and captures my voice through the conversation's microphone path. When I stop:
+**Practice.** One player for the passage's audio: play, speed (1 or 0.75, pitch preserved), loop. The loop is for listening only. Recording starts the original, plays it once at the chosen speed whatever the loop setting, and captures my voice through the conversation's microphone path. The try ends by itself when the original does:
 
 - the recording goes to Azure with the sentence as reference text and prosody on, which returns the scores and each word's score and error type (flat stress is Azure's "monotone");
-- `pitchy` computes my pitch curve from the recording, and the original's from its audio; both are trimmed to the voiced part, smoothed, expressed relative to their own mean and stretched to the same width, so a slower playback or a different voice register doesn't matter; the word labels under the curve use my word times;
+- `pitchy` computes my pitch curve from the recording, and the original's from its audio; both are trimmed to the voiced part, smoothed, expressed in semitones around their own median and stretched to the same width, so a slower playback, a lower or higher voice, or one wrong octave in the detection doesn't change the shape; the word labels under the curve use my word times;
 - the tip is a template in the translation files, chosen from the result: flat words first, otherwise the weakest sound with its fixed tip (one per sound, written once in both languages), otherwise an encouragement;
 - the attempt is saved with a WAV of my recording.
 
@@ -290,7 +294,7 @@ All of this is computed in the browser by pure functions in `app/src/domain/`, f
 ### Watching how the AI does
 
 - **Prompts.** One file per prompt and version in `functions/prompts/`, for example `conversation.v1.md`, `conversation-nudges.v1.md`, `live-hint.v1.md`, `session-analysis.v1.md`, `shadowing-sentences.v1.md`, `import-transcription.v1.md`, `voice-style.v1.md`. A loader returns the text and its version. A changed prompt is a new file.
-- **Traces.** Features: `conversation`, `liveHint`, `sessionAnalysis`, `drillCheck`, `pronunciationScoring`, `voiceGeneration`, `shadowingSentences`, `fileTranscription`. The functions write their own traces. The browser writes those of the two services it talks to directly: one for the conversation (tokens per kind, from the usage Gemini reports), one per Azure stream or request (seconds of audio). Cost is computed when the trace is written, from the price table in `shared/`, which is dated because prices change.
+- **Traces.** Features: `conversation`, `liveHint`, `sessionAnalysis`, `drillCheck`, `pronunciationScoring`, `voiceGeneration`, `shadowingSentences`, `fileTranscription`. The functions write their own traces. The browser writes those of the two services it talks to directly: the conversation's, opened by `startConversation`, which returns its identifier (tokens per kind, from the usage Gemini reports), one per Azure stream or request (seconds of audio). Cost is computed when the trace is written, from the price table in `shared/`, which is dated because prices change.
 - **Evaluation material.** Flags, transcripts, raw analyses and recordings stay linked by the session identifier, ready for the later evaluation set.
 
 ### Security
