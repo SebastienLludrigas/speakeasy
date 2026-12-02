@@ -14,7 +14,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 32px;
-  padding: calc(64px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom));
+  padding: calc(64px + var(--safe-top)) 28px calc(32px + env(safe-area-inset-bottom));
 }
 
 .top {

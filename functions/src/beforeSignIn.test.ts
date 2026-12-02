@@ -4,18 +4,22 @@ import { region } from "../../shared/region";
 import { refusedEmail } from "../../shared/signInRefusal";
 import { beforeSignIn, checkSignIn } from "./beforeSignIn";
 
-function signInOf(email: string): AuthBlockingEvent {
-  return { data: { email } } as AuthBlockingEvent;
+/** A sign-in with Google and a verified email, unless said otherwise. */
+function signInOf(email: string, { provider = "google.com", verified = true } = {}): AuthBlockingEvent {
+  return {
+    data: { email, emailVerified: verified },
+    additionalUserInfo: { providerId: provider },
+  } as AuthBlockingEvent;
 }
 
-function refusalOf(email: string): HttpsError {
+function refusalOf(event: AuthBlockingEvent): HttpsError {
   try {
-    checkSignIn(signInOf(email));
+    checkSignIn(event);
   } catch (error) {
     if (error instanceof HttpsError) return error;
     throw error;
   }
-  throw new Error(`${email} was not refused`);
+  throw new Error(`${event.data?.email} was not refused`);
 }
 
 describe("beforeSignIn", () => {
@@ -36,7 +40,7 @@ describe("checkSignIn", () => {
 
   it("refuses any other email, and the refusal carries that email", () => {
     vi.stubEnv("ALLOWED_EMAILS", "owner@example.com");
-    const refusal = refusalOf("stranger@example.com");
+    const refusal = refusalOf(signInOf("stranger@example.com"));
     expect(refusal.code).toBe("permission-denied");
     expect(refusedEmail(refusal.message)).toBe("stranger@example.com");
   });
@@ -46,11 +50,23 @@ describe("checkSignIn", () => {
     expect(checkSignIn(signInOf("second@example.com"))).toEqual({
       sessionClaims: { allowed: true },
     });
-    expect(refusalOf("owner@example.com").code).toBe("permission-denied");
+    expect(refusalOf(signInOf("owner@example.com")).code).toBe("permission-denied");
+  });
+
+  it("refuses the allowed email signed in with another provider than Google", () => {
+    vi.stubEnv("ALLOWED_EMAILS", "owner@example.com");
+    const refusal = refusalOf(signInOf("owner@example.com", { provider: "password" }));
+    expect(refusal.code).toBe("permission-denied");
+  });
+
+  it("refuses the allowed email when it isn't verified", () => {
+    vi.stubEnv("ALLOWED_EMAILS", "owner@example.com");
+    const refusal = refusalOf(signInOf("owner@example.com", { verified: false }));
+    expect(refusal.code).toBe("permission-denied");
   });
 
   it("refuses everyone when the allowlist is empty", () => {
     vi.stubEnv("ALLOWED_EMAILS", "");
-    expect(refusalOf("owner@example.com").code).toBe("permission-denied");
+    expect(refusalOf(signInOf("owner@example.com")).code).toBe("permission-denied");
   });
 });

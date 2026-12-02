@@ -6,6 +6,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The room the iPhone's status bar takes at the top of the installed app. */
+  --safe-top: env(safe-area-inset-top);
 }
 
 body {
@@ -55,7 +57,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: calc(24px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  padding: calc(24px + var(--safe-top)) 20px calc(20px + env(safe-area-inset-bottom));
 }
 
 .page h1 {

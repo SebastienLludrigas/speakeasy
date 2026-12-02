@@ -1,4 +1,4 @@
-import { expect, setFirestoreRules, signIn, test } from "./fixtures";
+import { expect, publishNewVersion, setFirestoreRules, signIn, test } from "./fixtures";
 
 test.describe("criterion 1: access", () => {
   test("a visitor is sent to the sign-in screen", async ({ page }) => {
@@ -109,6 +109,29 @@ test.describe("criterion 1: access", () => {
       expect(appPath?.fromServiceWorker()).toBe(true);
       await expect(page).toHaveURL("/signin");
     });
+  });
+
+  test("after a deployment a banner offers the new version, and the app never reloads by itself", async ({
+    page,
+  }) => {
+    await page.goto("/signin");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const unpublish = await publishNewVersion();
+    try {
+      // The browser looks for a new version when the app is opened.
+      await page.goto("/signin");
+      await page.evaluate(() => document.body.setAttribute("data-not-reloaded", ""));
+      const banner = page.getByRole("status").filter({ hasText: "Nouvelle version disponible" });
+      await expect(banner).toBeVisible();
+      await expect(page.locator("body[data-not-reloaded]")).toHaveCount(1);
+
+      await banner.getByRole("button", { name: "Recharger" }).click();
+      await expect(page.locator("body[data-not-reloaded]")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Continuer avec Google" })).toBeVisible();
+      await expect(banner).toBeHidden();
+    } finally {
+      await unpublish();
+    }
   });
 
   test("the bottom bar shows under 900 px and the sidebar from 900 px", async ({ page }) => {

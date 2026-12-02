@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      // A new version waits for the banner's button; the app never reloads by itself.
+      registerType: "prompt",
       manifest: {
         name: "Speakeasy",
         short_name: "Speakeasy",

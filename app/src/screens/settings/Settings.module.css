@@ -81,16 +81,31 @@
   outline-offset: 2px;
 }
 
-.customLength {
+.customLength,
+.customLength label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 14px;
   color: var(--gray-text);
 }
 
+.customLength {
+  flex-wrap: wrap;
+}
+
+.saved {
+  font-size: 13px;
+}
+
+.invalid {
+  margin-top: -6px;
+  font-size: 13px;
+  color: var(--fig-text);
+}
+
 .customLength input {
-  width: 72px;
+  width: 64px;
   height: var(--touch);
   padding: 0 10px;
   border: var(--hairline);

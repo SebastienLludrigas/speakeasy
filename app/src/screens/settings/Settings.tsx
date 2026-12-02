@@ -1,6 +1,6 @@
 import { signOut } from "firebase/auth";
 import { ChevronLeft, User } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   difficulties,
@@ -15,6 +15,36 @@ import { Choice } from "./Choice";
 import styles from "./Settings.module.css";
 
 const quickLengths = [10, 15, 20, 30];
+
+/** How long after the last keystroke a typed length is saved, in milliseconds. */
+const typingPause = 500;
+
+type Feedback = { typed: string; kind: "saved" | "invalid" };
+
+/**
+ * The session length typed by hand. After a short pause it is saved when it is
+ * valid, and the feedback says which of the two happened.
+ */
+function useTypedLength(stored: number, save: (minutes: number) => Promise<void>) {
+  const [typed, setTyped] = useState(quickLengths.includes(stored) ? "" : String(stored));
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const pause = useRef<number>(undefined);
+
+  function type(next: string): void {
+    setTyped(next);
+    setFeedback(null);
+    window.clearTimeout(pause.current);
+    if (next === "") return;
+    pause.current = window.setTimeout(() => {
+      const minutes = settingsSchema.shape.sessionMinutes.safeParse(Number(next));
+      if (!minutes.success) return setFeedback({ typed: next, kind: "invalid" });
+      void save(minutes.data).then(() => setFeedback({ typed: next, kind: "saved" }));
+    }, typingPause);
+  }
+
+  // A save that ends after the field changed again says nothing about the new value.
+  return { typed, type, feedback: feedback?.typed === typed ? feedback.kind : null };
+}
 
 function Card({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
@@ -32,18 +62,12 @@ function Card({ title, hint, children }: { title: string; hint: string; children
 export function Settings() {
   const { t } = useTranslation();
   const { user, settings, save } = useSignedIn();
-  const [typedLength, setTypedLength] = useState(
-    quickLengths.includes(settings.sessionMinutes) ? "" : String(settings.sessionMinutes),
+  const typedLength = useTypedLength(settings.sessionMinutes, (sessionMinutes) =>
+    save({ sessionMinutes }),
   );
 
-  function typeLength(typed: string): void {
-    setTypedLength(typed);
-    const minutes = settingsSchema.shape.sessionMinutes.safeParse(Number(typed));
-    if (typed !== "" && minutes.success) void save({ sessionMinutes: minutes.data });
-  }
-
   function pickLength(sessionMinutes: number): void {
-    setTypedLength("");
+    typedLength.type("");
     void save({ sessionMinutes });
   }
 
@@ -72,19 +96,30 @@ export function Settings() {
             value={settings.sessionMinutes}
             onChange={pickLength}
           />
-          <label className={styles.customLength}>
-            {t("settings.customLength")}
-            <input
-              type="number"
-              inputMode="numeric"
-              min={5}
-              max={60}
-              placeholder="25"
-              value={typedLength}
-              onChange={(event) => typeLength(event.target.value)}
-            />
-            <span>{t("settings.minutesUnit")}</span>
-          </label>
+          <div className={styles.customLength}>
+            <label>
+              {t("settings.customLength")}
+              <input
+                type="number"
+                inputMode="numeric"
+                min={5}
+                max={60}
+                placeholder="25"
+                value={typedLength.typed}
+                aria-invalid={typedLength.feedback === "invalid"}
+                onChange={(event) => typedLength.type(event.target.value)}
+              />
+              <span>{t("settings.minutesUnit")}</span>
+            </label>
+            <span role="status" className={styles.saved}>
+              {typedLength.feedback === "saved" && t("settings.saved")}
+            </span>
+          </div>
+          {typedLength.feedback === "invalid" && (
+            <p role="alert" className={styles.invalid}>
+              {t("settings.lengthInvalid")}
+            </p>
+          )}
         </Card>
         <Card title={t("settings.family")} hint={t("settings.familyHint")}>
           <Choice

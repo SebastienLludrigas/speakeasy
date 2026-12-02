@@ -1,6 +1,6 @@
 # Plan: building the Speakeasy MVP
 
-How to build what `docs/spec.md` describes, for the intent in `docs/intent.md`. Written on 2026-11-30, updated on 2026-12-01 after a review and the owner's four decisions (spec, A16 to A19). Nothing is built yet, and this plan contains no code.
+How to build what `docs/spec.md` describes, for the intent in `docs/intent.md`. Written on 2026-11-30, updated on 2026-12-01 after a review and the owner's four decisions (spec, A16 to A19), and on 2026-12-02 with the owner's three decisions from phase 1 (spec, A20 to A22). What is built so far is in `docs/STATUS.md`; this plan contains no code.
 
 The work is cut into nine phases, the nine increments of the spec's build order. Phase 2 proves the conversation on the iPhone and the Mac with no design at all, and ends with a gate: the owner reads the results for each risk of the spec's Concerns group B and decides whether the design stands. No screen is tuned against the mockups before that gate.
 
@@ -49,7 +49,7 @@ Not touched: `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/`, `README.md
 |---|---|---|
 | `functions/package.json`, `functions/tsconfig.json` | Node.js 24. A bundler puts our code and `shared/` in one file; the dependencies stay outside it, so the server installs its own (ffmpeg's binary isn't the same on the Mac and on the server) | 1 |
 | `functions/src/index.ts` | The exported functions | 1 |
-| `functions/src/beforeSignIn.ts` | The allowlist and the `allowed` claim | 1 |
+| `functions/src/beforeSignIn.ts` | The allowlist, the Google provider, the verified email and the `allowed` claim | 1 |
 | `functions/src/auth.ts` | Refuses a caller without the claim | 2 |
 | `functions/src/prompts.ts` | The prompt loader: text and version | 2 |
 | `functions/src/trace.ts` | Writes a trace with its cost | 2 |
@@ -77,7 +77,7 @@ Not touched: `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/`, `README.md
 | `app/src/main.tsx`, `App.tsx`, `firebase.ts`, `i18n.ts` | Entry, routes, Firebase with the emulators, i18next | 1 |
 | `app/src/locales/fr.json`, `en.json` | Every visible string | 1 to 8 |
 | `app/src/styles/tokens.css` | The brand tokens as CSS variables, taken from the brand skill and not from the mockups' CSS, whose font stacks start with fonts the brand doesn't name | 1 |
-| `app/src/shell/` | The signed-in guard, the bottom bar, the sidebar | 1 |
+| `app/src/shell/` | The signed-in guard, the bottom bar, the sidebar, the new-version banner | 1 |
 | `app/src/data/` | Reads and writes of Firestore and Storage, one file per kind of record | 1 to 8 |
 | `app/src/screens/signin/`, `settings/` | Sign-in, refusal, Settings | 1 |
 | `app/src/audio/microphone.ts`, `pcm-worklet.ts`, `levelMeter.ts`, `recorder.ts`, `playback.ts`, `wakeLock.ts`, `fakeInput.ts` | The microphone path and the interlocutor's playback, with the generated input for tests | 2 |
@@ -129,10 +129,10 @@ Rules for every phase:
 
 1. The workspaces, strict TypeScript, `shared/`, Vitest on both sides, and `npm test` running one real test. The functions' build: a bundler, our code and `shared/` in, the dependencies out. The region as one constant in `shared/`, used by the functions and by the app.
 2. `firebase.json` with the five emulators, the rules (own data, `allowed` claim) and their tests.
-3. `beforeSignIn` with the `ALLOWED_EMAILS` parameter. Its refusal carries the refused email, because the browser has no signed-in user to read it from. The sign-in screen with the redirect flow, its language switch, and the refusal naming the email.
+3. `beforeSignIn` with the `ALLOWED_EMAILS` parameter: it lets through a verified email of the allowlist signed in with Google, and refuses anything else. Its refusal carries the refused email, because the browser has no signed-in user to read it from. The sign-in screen with the redirect flow, its language switch, and the refusal naming the email.
 4. The shell: the routes, the guard, the bottom bar under 900 px and the sidebar from 900 px, an empty placeholder for each screen, the brand tokens, the two translation files, the iPhone's safe areas in the installed app.
-5. Settings: the four choices (interface language, session length, priority family, default difficulty) written to the `users/{uid}` document, the language mirrored in local storage, sign-out. The target language (`en-US`) and the native language (`fr`) are written to the same document at the first sign-in.
-6. Installable: the manifest, the icon, a service worker that caches the app's own files only and leaves Firebase's sign-in paths (`/__/auth/`) alone.
+5. Settings: the four choices (interface language, session length, priority family, default difficulty) written to the `users/{uid}` document, the language mirrored in local storage, sign-out. Each choice saves by itself, with no Save button; the typed session length saves a short pause after the last keystroke when it is valid, with « Enregistré ✓ » next to the field, and shows a message under the field when it isn't. The target language (`en-US`) and the native language (`fr`) are written to the same document at the first sign-in.
+6. Installable: the manifest, the icon, a service worker that caches the app's own files only and leaves Firebase's sign-in paths (`/__/auth/`) alone. When a new version is ready, a banner « Nouvelle version disponible » with a « Recharger » button; the app never reloads by itself.
 7. `npm run dev` on the emulators with `AI_MODE=fake`. A stand-in can only be selected on the emulators, never in a deployed build. Playwright starting everything itself, on the production build, one test at a time, with the data cleared before each. The end-to-end tests of criteria 1 and 6. `docs/STATUS.md` names what the emulators need installed (Java).
 8. First deployment, with the authentication domain set to the hosting domain, and its redirect address registered in the Google sign-in client by the owner.
 
@@ -302,7 +302,7 @@ The four points the spec left open (the output for a missing word, the end of a 
 - `auth` (2): every callable function refuses a caller without the `allowed` claim.
 - The stand-ins (2): outside the emulators, `AI_MODE=fake` selects nothing; the real clients are used.
 - The languages (2 to 6): every function that calls a model or a voice takes the target language, its accent and the native language from the settings.
-- `beforeSignIn` (1): an email on the allowlist gets the claim; any other is refused, and the refusal carries that email; the allowlist comes from the parameter.
+- `beforeSignIn` (1): a verified email on the allowlist, signed in with Google, gets the claim; any other email is refused, and the refusal carries that email; another provider is refused, and so is an unverified email; the allowlist comes from the parameter.
 - `startConversation` (2): the instructions carry the difficulty and the brief of the chosen scenario, and of no other; a described situation over 300 characters is refused; the silence tolerance follows the difficulty; the token expires two minutes after the cap; the in-conversation instructions are returned; a trace is opened with the prompt version, and its identifier is returned.
 - `speechToken` (2): returns a token; leaves no key in the answer.
 - `liveHint` (3): a short fix, a rephrasing or both for an awkward answer, nothing for a good one; a trace.
@@ -321,12 +321,12 @@ The four points the spec left open (the output for a missing word, the end of a 
 
 On the emulators and the stand-ins, in Chromium at 1440 px and in WebKit at 390 px. Every test fails on an error in the browser console. One file per success criterion:
 
-1. **Access** (1): the allowed account signs in and lands on Home; another account gets the refusal naming its email; the manifest and the service worker are served; the bottom bar shows at 390 px and the sidebar at 1440 px.
+1. **Access** (1): the allowed account signs in and lands on Home; another account gets the refusal naming its email; the manifest and the service worker are served; with a new version published, the banner shows, the app doesn't reload by itself, and « Recharger » loads the new version; the bottom bar shows at 390 px and the sidebar at 1440 px.
 2. **Conversation** (2, 3): a conversation in each family and one described in a sentence; both sides appear in the transcript; the chosen difficulty is the one saved; the help shows « Aide · en français » and « Hors rôle », then the scene goes on; with the clock moved forward, the banner at 9:00 and the end at 10:00 opening the review; a conversation ended before one minute, and one cut off, show their message and save nothing; leaving the screen in the middle of a conversation releases the microphone.
 3. **Review** (4): a mispronounced word is underlined with its sound and score, and an awkward answer gets its phrasing; the review shows the four scores, the corrections, the missed sounds and the missing words, one marked « demandé »; tapping a missing word opens its card, with « Signaler »; the count added matches; the corrections are in the bank.
 4. **Drills** (5): the French sentence of a correction, and of a missing word; a first press starts the answer and a second one ends it; with the clock moved forward, an answer left running stops at 30 seconds; what was heard with the differing words marked; the natural version, and its audio plays; each button shows its interval; « À revoir » makes it due tomorrow and « Bien » later; a skipped sentence stays due; the summary counts match; each answer heard leaves a `drillCheck` trace.
 5. **Shadowing** (6, 7): with no data yet, « Pour toi » still shows six sentences, each with its label; a sentence for a weak sound and one from the bank; after a try, the three scores, both curves and a score per word; 0.75 and the loop while listening; with the loop on, a recorded try plays the original once and stops by itself; a short file is imported, transcribed, a sentence is picked and practised; an 11-minute WAV, generated for the test because both engines can read its length, is refused with its message; the try is kept and leaves its `pronunciationScoring` trace.
-6. **Languages** (1, completed in 8): switching to English in Settings changes every screen, walked one by one; it holds after a reload; the explanations of a past review are in English; a drill's prompt sentence stays in French; the greeting on Home is in English in both languages; the sign-in screen has its own switch.
+6. **Languages** (1, completed in 8): switching to English in Settings changes every screen, walked one by one; it holds after a reload; the explanations of a past review are in English; a drill's prompt sentence stays in French; the greeting on Home is in English in both languages; the sign-in screen has its own switch. Settings, in the same file: the choices are kept; a typed session length is saved after a pause and shows « Enregistré ✓ »; an invalid one shows its message and isn't saved, and neither is a value on the way to it.
 7. **Screens** (8): every screen, with seeded data, captured at 390 and 1440 px, to compare with the mockups by eye.
 8. **Watching the AI** (2, 4): after a conversation, a trace for each call (`conversation`, `pronunciationScoring`, `liveHint`, `sessionAnalysis`) with its prompt version, latency, usage, cost and the conversation's identifier; the session holds the response delays and the interruptions; the recording is in Storage; a conversation that is cut off still leaves its trace, with the usage up to the cut; a flagged correction leaves the bank and the drills, and its flag holds the comment, the correction as it was and its links.
 9. **Today's session** (8): the start button chains the conversation, the review, the drills and the shadowing; a step can be skipped; with no drill due, « Suite » goes to the shadowing; stopping keeps what's done, shown on Home; going from 15 to 30 minutes changes the plan at once; over several days set on the clock, the scenario changes and a work scenario comes back every other day; one activity is enough for the streak.

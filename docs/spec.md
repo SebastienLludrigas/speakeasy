@@ -1,6 +1,6 @@
 # Spec: the Speakeasy MVP
 
-Requirements and design for the MVP described in `docs/intent.md`, on the stack in `docs/TECH_STACK.md`, with the look of `docs/mockups/` and the brand skill. Written on 2026-11-30, updated on 2026-12-01 after the review of the plan. Nothing is built yet.
+Requirements and design for the MVP described in `docs/intent.md`, on the stack in `docs/TECH_STACK.md`, with the look of `docs/mockups/` and the brand skill. Written on 2026-11-30, updated on 2026-12-01 after the review of the plan and on 2026-12-02 with three decisions taken while building phase 1. What is built so far is in `docs/STATUS.md`.
 
 Two words used throughout: a **conversation** is one voice exchange in Speak (the intent's "Session" record). **Today's session** is the daily chain on Home: a conversation, its review, the drills that are due, the shadowing.
 
@@ -8,9 +8,9 @@ Two words used throughout: a **conversation** is one voice exchange in Speak (th
 
 Three groups: the decisions taken with you, risks to prove on the real devices before building screens, and gaps between the intent and the mockups.
 
-### A. Decisions taken on 2026-11-30 and 2026-12-01
+### A. Decisions taken from 2026-11-30 to 2026-12-02
 
-Each point below was left open by the intent or the mockups. For items 1 to 14 I proposed a default, and you accepted them all on 2026-11-30. Items 16 to 19 are your answers of 2026-12-01 to four questions the plan had left open. The rest of the spec is written accordingly. One thing stays open: the budget (item 1), to look at again after a week of real use. Item 15 is not a decision but the setup only you could do, done on 2026-11-30.
+Each point below was left open by the intent or the mockups. For items 1 to 14 I proposed a default, and you accepted them all on 2026-11-30. Items 16 to 19 are your answers of 2026-12-01 to four questions the plan had left open. Items 20 to 22 are your decisions of 2026-12-02 on three points the building of phase 1 had left open. The rest of the spec is written accordingly. One thing stays open: the budget (item 1), to look at again after a week of real use. Item 15 is not a decision but the setup only you could do, done on 2026-11-30.
 
 1. **The budget probably doesn't hold as specified.** From the public prices, I estimate 22 to 24 USD a month for 15 minutes a day, against a ceiling of about 18 to 20 (the credits plus 10 USD). The intent's own estimate was 15 to 17. The difference is the conversation: Gemini Live bills the whole accumulated context again at every turn, so a 7-minute conversation costs about 0.5 USD and a full 10-minute one about 1 USD. These are estimates, not measurements (see [Cost](#cost)). The levers, each with a price: shorter conversations (5 minutes is about 8.5 USD a month instead of 16); compressing the conversation's context (the interlocutor forgets the start of the scene); Azure's free tier (5 hours a month, then it stops, which breaks "the app never blocks me"); not sending audio to Azure while the interlocutor speaks. *Decision:* build as the intent says, trace cost from the first real conversation, and choose among the levers after a week of real use rather than two, from the measured cost.
 2. **Turn-taking and the microphone button.** The intent says the AI answers when I stop talking and I can interrupt it, which is automatic detection. The mockups label the microphone "appuyer pour terminer ta réponse" and "espace pour parler", which is manual. Gemini Live does one or the other, not both. Automatic detection will sometimes cut in while I search for a word. *Decision:* automatic detection, with a silence tolerance that depends on the difficulty (most patient on easy); the microphone button and the space bar mute and unmute me.
@@ -31,6 +31,9 @@ Each point below was left open by the intent or the mockups. For items 1 to 14 I
 17. **How a spoken answer ends in a drill.** *Decision:* the answer starts with a press of the microphone (or the space bar) and ends with a second press, with a safety stop after 30 seconds.
 18. **« Pour toi » when a source lacks material.** On the first days there may be fewer than two sounds with a score, fewer than two corrections, or no recent scenario. *Decision:* each missing slot is filled with a sentence of the same kind: for a sound, one that French speakers often miss (th, short i, h, r); for the error bank or a scenario, a useful phrase from a scenario of the priority family. Each sentence keeps a true label, like « Son difficile pour les francophones ». There are always six sentences.
 19. **The loop and a recorded try.** *Decision:* the loop is for listening only. A recorded try plays the original once, stops by itself at the end of the sentence, and shows its own scores.
+20. **A new version after a deployment.** The installed app keeps running the version it started with, and a reload in the middle of a conversation would lose it. *Decision:* when a new version is ready, the app shows a banner, « Nouvelle version disponible », with a « Recharger » button. It never reloads by itself, so a session in progress is never interrupted.
+21. **What sign-in checks besides the email.** *Decision:* `beforeSignIn` lets a sign-in through only when the email is on the allowlist, the sign-in provider is `google.com` and the email is verified. Anything else is refused.
+22. **Saving the typed session length.** Saved at each keystroke, typing 100 stored 10 on the way. *Decision:* the typed length saves by itself, a short pause after the last keystroke, and only when the value is valid. A discreet « Enregistré ✓ » appears next to the field once it is saved; an invalid value shows a message under the field and isn't saved. There is no Save button anywhere in Settings.
 
 ### B. Risks to prove first, on the iPhone and the Mac
 
@@ -75,9 +78,9 @@ Each requirement has an identifier used in the [traceability table](#traceabilit
 
 ### Access
 
-- **ACC-1** Sign-in is with Google only. An account whose email isn't on the allowlist is refused, with the message of the `signin-refused` mockup naming that email. The allowlist is configuration, not code.
+- **ACC-1** Sign-in is with Google only. The email must be on the allowlist and verified, and the sign-in provider must be Google; anything else is refused, with the message of the `signin-refused` mockup naming that email. The allowlist is configuration, not code.
 - **ACC-2** Once signed in I land on Home. I sign out from Settings.
-- **ACC-3** The app installs on the iPhone's home screen from Chrome and opens in Chrome on the Mac. Below 900 px wide it uses the phone layout, from 900 px the laptop layout.
+- **ACC-3** The app installs on the iPhone's home screen from Chrome and opens in Chrome on the Mac. Below 900 px wide it uses the phone layout, from 900 px the laptop layout. When a new version has been deployed, a banner offers to reload; the app never reloads by itself.
 - **ACC-4** Everything I create is kept and is the same on both devices: conversations and their recordings, error bank, drill and shadowing attempts, shadowing sentences, imported files, settings.
 
 ### Home
@@ -137,7 +140,7 @@ Each requirement has an identifier used in the [traceability table](#traceabilit
 
 ### Settings and languages
 
-- **SET-1** Settings hold the interface language, the session length, the priority family, the default difficulty and the account with its sign-out button. They open from the button at the top of Home on the phone and from the sidebar on the laptop.
+- **SET-1** Settings hold the interface language, the session length, the priority family, the default difficulty and the account with its sign-out button. They open from the button at the top of Home on the phone and from the sidebar on the laptop. Each choice saves by itself; there is no Save button. A typed session length saves a short pause after the last keystroke when it is valid, and « Enregistré ✓ » then shows next to the field; an invalid one shows a message under the field and isn't saved.
 - **LNG-1** The interface is in French or English, French by default, remembered on every device. Every visible string comes from the translation files. The sign-in screen has its own switch.
 - **LNG-2** The conversation, the natural versions, the drills' answers and the shadowing sentences are always in English. Explanations and tips follow the interface language, including for past conversations. The drills' prompt sentence is in my native language, whatever the interface language.
 - **LNG-3** American English is the reference for scores and voices. The target language, its accent and the native language are stored per user and read from there; no code assumes English, American or French.
@@ -212,7 +215,7 @@ Cloud Functions 2nd gen, Node.js 24, in a European region shared with Firestore 
 
 | Function | What it does |
 |---|---|
-| `beforeSignIn` | Blocking function. Refuses any email outside the `ALLOWED_EMAILS` parameter; sets the `allowed` claim on the others. |
+| `beforeSignIn` | Blocking function. Lets a sign-in through, with the `allowed` claim, only for a verified email of the `ALLOWED_EMAILS` parameter signed in with Google; refuses anything else. |
 | `startConversation` | Builds the interlocutor's instructions from the prompt files (scenario, difficulty, target and native language). Mints the Gemini token, locked to the model and to that configuration, and the Azure token. Opens the conversation's trace. Returns the tokens, the session id, the trace's id and the texts of the in-conversation instructions (wrap-up, soft wrap-up, help). |
 | `speechToken` | Returns an Azure token, for drills, shadowing and the refresh during a conversation. |
 | `liveHint` | Given my last answer and the line before it, returns a short fix, a more natural phrasing, both, or nothing. |
@@ -309,7 +312,7 @@ All of this is computed in the browser by pure functions in `app/src/domain/`, f
 - Navigation as in `docs/mockups/README.md`: a bottom bar with five tabs on the phone, a sidebar on the laptop; the full-screen steps hide the bar.
 - Brand tokens (colours, radii, the hairline border, the two font stacks) are defined once as CSS variables and used everywhere. Source Serif 4 at weights 400 and 500 for headings and big numbers, the system font for the rest. Dark surfaces for the conversation and shadowing practice, light for everything else, including the two choice screens. Blue and Fig always beside a word or a number. Touch targets of 44 px or more. Icons are the outline set of the mockups (`lucide-react`).
 - Keyboard on the laptop, as the mockups say: space for the microphone, Enter to skip a drill, R to replay in shadowing.
-- Installable through `vite-plugin-pwa`: a manifest with the name, the Ivory background and the clay icon of the sign-in screen, and a service worker that caches the app's own files only. No offline use.
+- Installable through `vite-plugin-pwa`: a manifest with the name, the Ivory background and the clay icon of the sign-in screen, and a service worker that caches the app's own files only. No offline use. A new version waits until I press « Recharger » in its banner; the app never reloads by itself.
 - Copy follows the brand's tone in both languages, written for each language, « tu » in French.
 
 ### Running it locally, stand-ins and tests

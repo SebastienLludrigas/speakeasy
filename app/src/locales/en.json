@@ -25,6 +25,10 @@
     "progress": "Progress",
     "soon": "This screen is on its way."
   },
+  "update": {
+    "available": "New version available",
+    "reload": "Reload"
+  },
   "signin": {
     "tagline": "Speak English with ease, every day.",
     "summary": "Voice conversations, reviews, spoken drills and shadowing.",
@@ -46,8 +50,10 @@
     "sessionLength": "Session length",
     "sessionLengthHint": "The app splits it between the conversation, the drills and the shadowing.",
     "minutes": "{{count}} min",
-    "customLength": "Or a length of your own",
+    "customLength": "Or another length",
     "minutesUnit": "min",
+    "saved": "Saved ✓",
+    "lengthInvalid": "Pick a length from 5 to 60 minutes.",
     "family": "Priority family",
     "familyHint": "It comes back about every other day as the scenario of the day.",
     "families": {

@@ -25,6 +25,10 @@
     "progress": "Progrès",
     "soon": "Cet écran arrive bientôt."
   },
+  "update": {
+    "available": "Nouvelle version disponible",
+    "reload": "Recharger"
+  },
   "signin": {
     "tagline": "Parle anglais avec aisance, chaque jour.",
     "summary": "Conversations vocales, bilans, exercices oraux et shadowing.",
@@ -48,6 +52,8 @@
     "minutes": "{{count}} min",
     "customLength": "Ou une durée libre",
     "minutesUnit": "min",
+    "saved": "Enregistré ✓",
+    "lengthInvalid": "Choisis une durée de 5 à 60 minutes.",
     "family": "Famille prioritaire",
     "familyHint": "Elle revient environ un jour sur deux dans le scénario du jour.",
     "families": {

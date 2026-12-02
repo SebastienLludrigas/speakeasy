@@ -5,11 +5,13 @@ import { Placeholder } from "./shell/Placeholder";
 import { RequireAuth } from "./shell/RequireAuth";
 import { SessionProvider } from "./shell/session";
 import { Shell } from "./shell/Shell";
+import { UpdateBanner } from "./shell/UpdateBanner";
 
 /** The routes. Each screen is an empty placeholder until its phase builds it. */
 export function App() {
   return (
     <SessionProvider>
+      <UpdateBanner />
       <BrowserRouter>
         <Routes>
           <Route path="/signin" element={<SignIn />} />

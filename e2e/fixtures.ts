@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { expect, test as base, type Page } from "@playwright/test";
 
 export const projectId = "demo-speakeasy";
@@ -133,4 +133,15 @@ export async function setFirestoreRules(content?: string): Promise<void> {
     body: JSON.stringify({ rules: { files: [{ content: rules }] } }),
   });
   expect(response.ok, "set the Firestore rules").toBe(true);
+}
+
+/**
+ * Publishes a new version of the built app, as a deployment does: the service
+ * worker's file changes. Returns how to take it back.
+ */
+export async function publishNewVersion(): Promise<() => Promise<void>> {
+  const worker = new URL("../app/dist/sw.js", import.meta.url);
+  const current = await readFile(worker, "utf8");
+  await writeFile(worker, `${current}\n// a new version`);
+  return () => writeFile(worker, current);
 }

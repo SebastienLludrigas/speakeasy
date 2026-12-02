@@ -1,0 +1,36 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--safe-top) 16px 0;
+  background: var(--dark-card);
+  color: var(--ivory);
+  font-size: 14px;
+}
+
+/* The banner already keeps clear of the iPhone's status bar. */
+.banner ~ * {
+  --safe-top: 0px;
+}
+
+/* A 44 px touch target around a smaller pill. */
+.reload {
+  display: flex;
+  align-items: center;
+  height: var(--touch);
+  padding: 0 4px;
+  border: none;
+  background: none;
+}
+
+.reload span {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 15px;
+  background: var(--ivory);
+  color: var(--slate);
+  font-weight: 600;
+}

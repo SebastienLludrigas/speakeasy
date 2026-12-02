@@ -104,27 +104,55 @@ test.describe("criterion 6: languages", () => {
     await expect(page.getByRole("radio", { name: "Exigeant" })).toBeChecked();
   });
 
-  test("Settings takes a typed session length from 5 to 60 minutes", async ({ page }) => {
+  test("a typed session length is saved by itself after a pause, and Settings says so", async ({
+    page,
+  }) => {
     await signIn(page);
     await page.getByRole("link", { name: "Réglages" }).click();
     const typed = page.getByRole("spinbutton", { name: "Ou une durée libre" });
+    const saved = page.getByText("Enregistré ✓");
+    await expect(page.getByRole("button", { name: "Enregistrer" })).toHaveCount(0);
 
-    await typed.fill("25");
-    await expect
-      .poll(() => readCollection("users"))
-      .toEqual([expect.objectContaining({ sessionMinutes: "25" })]);
+    await typed.pressSequentially("25");
+    await expect(saved).toBeVisible();
+    expect(await readCollection("users")).toEqual([
+      expect.objectContaining({ sessionMinutes: "25" }),
+    ]);
     await expect(page.getByRole("radio", { name: "15 min" })).not.toBeChecked();
 
-    await typed.fill("61");
-    await typed.fill("4");
     await page.reload();
-    await expect(page.getByRole("spinbutton", { name: "Ou une durée libre" })).toHaveValue("25");
+    await expect(typed).toHaveValue("25");
 
     await page.getByRole("radio", { name: "30 min" }).click();
-    await expect(page.getByRole("spinbutton", { name: "Ou une durée libre" })).toHaveValue("");
+    await expect(typed).toHaveValue("");
+    await expect(saved).toBeHidden();
     await expect
       .poll(() => readCollection("users"))
       .toEqual([expect.objectContaining({ sessionMinutes: "30" })]);
+  });
+
+  test("an invalid typed session length shows a message and isn't saved, nor a value on the way to it", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.getByRole("link", { name: "Réglages" }).click();
+    const typed = page.getByRole("spinbutton", { name: "Ou une durée libre" });
+    const message = page.getByText("Choisis une durée de 5 à 60 minutes.");
+
+    // 10 is valid on the way to 100, and must not be saved.
+    await typed.pressSequentially("100");
+    await expect(message).toBeVisible();
+    await expect(page.getByText("Enregistré ✓")).toBeHidden();
+
+    // Writes are sent in order: once this one is stored, an earlier one would be too.
+    await page.getByRole("radio", { name: "Quotidien" }).click();
+    await expect
+      .poll(() => readCollection("users"))
+      .toEqual([expect.objectContaining({ priorityFamily: "everyday", sessionMinutes: "15" })]);
+
+    await page.getByRole("radio", { name: "20 min" }).click();
+    await expect(message).toBeHidden();
+    await expect(typed).toHaveValue("");
   });
 
   test("the language is remembered on another device", async ({ page, browser }) => {
