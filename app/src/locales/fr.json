@@ -1,0 +1,69 @@
+{
+  "languages": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "nav": {
+    "label": "Navigation",
+    "home": "Accueil",
+    "speak": "Parler",
+    "drills": "Exercices",
+    "shadowing": "Shadowing",
+    "progress": "Progrès",
+    "settings": "Réglages",
+    "back": "Retour à l'accueil"
+  },
+  "screens": {
+    "home": "Accueil",
+    "speak": "Parler",
+    "conversation": "Conversation",
+    "review": "Bilan de la session",
+    "drills": "Exercices",
+    "drillsDone": "Exercices terminés",
+    "shadowing": "Shadowing",
+    "shadowingPractice": "Pratique du shadowing",
+    "progress": "Progrès",
+    "soon": "Cet écran arrive bientôt."
+  },
+  "signin": {
+    "tagline": "Parle anglais avec aisance, chaque jour.",
+    "summary": "Conversations vocales, bilans, exercices oraux et shadowing.",
+    "welcome": "Bon retour",
+    "welcomeHint": "Connecte-toi pour reprendre ta séance.",
+    "featureConversations": "Des conversations vocales réalistes, à ton niveau",
+    "featureDrills": "Tes erreurs reviennent en exercices jusqu'à disparaître",
+    "featureSounds": "Ta prononciation, son par son",
+    "continue": "Continuer avec Google",
+    "restricted": "Accès réservé au compte du propriétaire",
+    "refused": "<b>{{email}}</b> n'a pas accès à Speakeasy. Connecte-toi avec le compte du propriétaire.",
+    "failed": "La connexion n'a pas abouti. Réessaie.",
+    "language": "Langue de l'interface"
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue de l'interface",
+    "languageHint": "Les conversations et les exercices restent en anglais.",
+    "sessionLength": "Durée de la séance",
+    "sessionLengthHint": "L'app répartit la conversation, les exercices et le shadowing.",
+    "minutes": "{{count}} min",
+    "customLength": "Ou une durée libre",
+    "minutesUnit": "min",
+    "family": "Famille prioritaire",
+    "familyHint": "Elle revient environ un jour sur deux dans le scénario du jour.",
+    "families": {
+      "everyday": "Quotidien",
+      "social": "Social",
+      "work": "Travail"
+    },
+    "difficulty": "Niveau par défaut",
+    "difficultyHint": "Le niveau proposé pour le scénario du jour.",
+    "difficulties": {
+      "easy": "Facile",
+      "natural": "Naturel",
+      "demanding": "Exigeant"
+    },
+    "account": "Compte",
+    "accountHint": "Connecté avec Google",
+    "signOut": "Se déconnecter"
+  }
+}

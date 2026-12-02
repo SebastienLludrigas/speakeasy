@@ -1,0 +1,17 @@
+.round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  background: var(--white);
+  border: var(--hairline);
+}
+
+@media (min-width: 900px) {
+  .phoneOnly {
+    display: none;
+  }
+}

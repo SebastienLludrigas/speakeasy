@@ -1,0 +1,13 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.end {
+  margin-left: auto;
+}
+
+.soon {
+  color: var(--gray-text);
+}

@@ -1,0 +1,13 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A user reads and writes only their own document and what is under it,
+    // and only with the `allowed` claim set at sign-in.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.allowed == true;
+    }
+  }
+}

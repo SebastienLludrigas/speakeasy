@@ -1,0 +1,69 @@
+{
+  "languages": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "nav": {
+    "label": "Navigation",
+    "home": "Home",
+    "speak": "Speak",
+    "drills": "Drills",
+    "shadowing": "Shadowing",
+    "progress": "Progress",
+    "settings": "Settings",
+    "back": "Back to Home"
+  },
+  "screens": {
+    "home": "Home",
+    "speak": "Speak",
+    "conversation": "Conversation",
+    "review": "Session review",
+    "drills": "Drills",
+    "drillsDone": "Drills done",
+    "shadowing": "Shadowing",
+    "shadowingPractice": "Shadowing practice",
+    "progress": "Progress",
+    "soon": "This screen is on its way."
+  },
+  "signin": {
+    "tagline": "Speak English with ease, every day.",
+    "summary": "Voice conversations, reviews, spoken drills and shadowing.",
+    "welcome": "Welcome back",
+    "welcomeHint": "Sign in to pick up your session.",
+    "featureConversations": "Realistic voice conversations, at your level",
+    "featureDrills": "Your mistakes come back as drills until they're gone",
+    "featureSounds": "Your pronunciation, sound by sound",
+    "continue": "Continue with Google",
+    "restricted": "Only the owner's account can sign in",
+    "refused": "<b>{{email}}</b> doesn't have access to Speakeasy. Sign in with the owner's account.",
+    "failed": "Sign-in didn't go through. Try again.",
+    "language": "Interface language"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Interface language",
+    "languageHint": "Conversations and drills stay in English.",
+    "sessionLength": "Session length",
+    "sessionLengthHint": "The app splits it between the conversation, the drills and the shadowing.",
+    "minutes": "{{count}} min",
+    "customLength": "Or a length of your own",
+    "minutesUnit": "min",
+    "family": "Priority family",
+    "familyHint": "It comes back about every other day as the scenario of the day.",
+    "families": {
+      "everyday": "Everyday",
+      "social": "Social",
+      "work": "Work"
+    },
+    "difficulty": "Default difficulty",
+    "difficultyHint": "The difficulty proposed for the scenario of the day.",
+    "difficulties": {
+      "easy": "Easy",
+      "natural": "Natural",
+      "demanding": "Demanding"
+    },
+    "account": "Account",
+    "accountHint": "Signed in with Google",
+    "signOut": "Sign out"
+  }
+}

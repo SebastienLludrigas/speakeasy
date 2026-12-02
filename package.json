@@ -1,0 +1,25 @@
+{
+  "name": "speakeasy",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "workspaces": [
+    "app",
+    "functions"
+  ],
+  "scripts": {
+    "test": "tsc -p functions && tsc -p app && tsc -p tsconfig.tests.json && vitest run shared/ app/src/ functions/src/ && firebase emulators:exec --only firestore,storage --project demo-speakeasy \"vitest run rules-tests/\" && playwright test -c e2e",
+    "build": "npm run build --workspaces",
+    "dev": "npm run build && AI_MODE=${AI_MODE:-fake} firebase emulators:start --project demo-speakeasy",
+    "deploy": "firebase deploy"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.65.1",
+    "firebase-tools": "^15.37.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

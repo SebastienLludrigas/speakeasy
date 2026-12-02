@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# The emulators' own parameters: a demo project, no secret
+!functions/.env.demo-speakeasy
 *.pem
 *.key
 functions/.secret.local

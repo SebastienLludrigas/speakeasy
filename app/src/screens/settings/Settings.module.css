@@ -1,0 +1,150 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--white);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.cardTitle {
+  margin-bottom: 2px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--gray-text);
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--divider);
+  border-radius: var(--radius-control);
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--touch);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-strong);
+}
+
+.segment input:checked + span {
+  background: var(--slate);
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
+.customLength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--gray-text);
+}
+
+.customLength input {
+  width: 72px;
+  height: var(--touch);
+  padding: 0 10px;
+  border: var(--hairline);
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 16px;
+  color: var(--slate);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--oat);
+}
+
+.name,
+.email {
+  display: block;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.email {
+  font-size: 13px;
+  color: var(--gray-text);
+  overflow-wrap: anywhere;
+}
+
+.signOut {
+  height: 46px;
+  border: var(--hairline);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fig-text);
+}
+
+@media (min-width: 900px) {
+  .cards {
+    gap: 16px;
+  }
+}

@@ -1,0 +1,45 @@
+/* The brand tokens, from the brand skill. */
+:root {
+  --ivory: #faf9f5;
+  --slate: #141413;
+  --clay: #d97757;
+  --oat: #e3dacc;
+  --white: #ffffff;
+
+  --blue-bar: #2a78d6;
+  --blue-text: #1f63b8;
+  --fig-bar: #c46686;
+  --fig-text: #a3456a;
+
+  --gray-text: #5e5d59;
+  --gray-nav: #73726c;
+  --gray-on-dark: #9c9a92;
+  --track: #e8e6dc;
+  --divider: #f0eee6;
+
+  --dark-card: #262624;
+  --dark-bubble: #30302e;
+  --dark-border: #3d3d3a;
+  --dark-fig-underline: #e08aa8;
+  --dark-fig-chip: #3a2230;
+  --dark-fig-text: #f0b3c8;
+  --dark-blue-chip: #1c2a3d;
+  --dark-blue-text: #a9c8ee;
+
+  /* Shades the mockups add to the brand's list. */
+  --slate-soft: #3d3d3a;
+  --gray-strong: #4d4c48;
+  --ivory-deep: #f5f4ed;
+  --clay-deep: #b4552f;
+  --fig-wash: #f4e1e8;
+  --fig-deep: #8a3557;
+  --nav-active: rgba(115, 114, 108, 0.12);
+
+  --hairline: 0.5px solid rgba(31, 30, 29, 0.15);
+  --radius-card: 18px;
+  --radius-control: 14px;
+  --touch: 44px;
+
+  --font-serif: "Source Serif 4 Variable", serif;
+  --font-sans: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
